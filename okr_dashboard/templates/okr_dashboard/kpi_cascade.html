@@ -1,0 +1,470 @@
+{% extends 'base.html' %}
+
+{% block title %}KPI Cascade - SAS OKR{% endblock %}
+
+{% block page_title %}KPI Cascade{% endblock %}
+
+{% block extra_css %}
+<style>
+    .okr-tree {
+        padding-left: 0;
+    }
+    .okr-tree .okr-item {
+        list-style: none;
+        padding: 10px;
+        margin-bottom: 5px;
+        border-radius: 5px;
+    }
+    .okr-tree .company-okr {
+        background-color: rgba(0, 123, 255, 0.1);
+        border-left: 4px solid #007bff;
+    }
+    .okr-tree .department-okr {
+        background-color: rgba(40, 167, 69, 0.1);
+        border-left: 4px solid #28a745;
+        margin-left: 20px;
+    }
+    .okr-tree .key-result {
+        background-color: rgba(255, 193, 7, 0.1);
+        border-left: 4px solid #ffc107;
+        margin-left: 40px;
+    }
+    .okr-tree .initiative {
+        background-color: rgba(23, 162, 184, 0.1);
+        border-left: 4px solid #17a2b8;
+        margin-left: 60px;
+    }
+    .okr-header {
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .okr-header:hover {
+        opacity: 0.8;
+    }
+    .okr-children {
+        display: none;
+        margin-top: 10px;
+    }
+    .okr-children.show {
+        display: block;
+    }
+    .toggle-icon {
+        transition: transform 0.2s;
+    }
+    .toggle-icon.rotated {
+        transform: rotate(90deg);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Filters -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h3 class="card-title"><i class="bi bi-funnel me-1"></i> Filters</h3>
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label for="fiscal_year" class="form-label">Fiscal Year</label>
+                <select name="fiscal_year" id="fiscal_year" class="form-select">
+                    <option value="">All Years</option>
+                    {% for fy in fiscal_years %}
+                    <option value="{{ fy.id }}" {% if selected_fiscal_year == fy.id|stringformat:"s" %}selected{% endif %}>
+                        FY{{ fy.year }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="department" class="form-label">Department</label>
+                <select name="department" id="department" class="form-select">
+                    <option value="">All Departments</option>
+                    {% for dept in departments %}
+                    <option value="{{ dept.id }}" {% if selected_department == dept.id|stringformat:"s" %}selected{% endif %}>
+                        {{ dept.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="status" class="form-label">Status</label>
+                <select name="status" id="status" class="form-select">
+                    <option value="">All Statuses</option>
+                    <option value="not_started" {% if selected_status == 'not_started' %}selected{% endif %}>Not Started</option>
+                    <option value="on_track" {% if selected_status == 'on_track' %}selected{% endif %}>On Track</option>
+                    <option value="at_risk" {% if selected_status == 'at_risk' %}selected{% endif %}>At Risk</option>
+                    <option value="behind" {% if selected_status == 'behind' %}selected{% endif %}>Behind</option>
+                    <option value="completed" {% if selected_status == 'completed' %}selected{% endif %}>Completed</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="bi bi-filter"></i> Apply
+                </button>
+                <a href="{% url 'okr_dashboard:kpi_cascade' %}" class="btn btn-secondary">
+                    <i class="bi bi-x"></i> Clear
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Expand/Collapse All & Create Company OKR -->
+<div class="mb-3 d-flex justify-content-between align-items-center">
+    <div>
+        <button type="button" class="btn btn-outline-primary btn-sm" id="expandAll">
+            <i class="bi bi-arrows-expand"></i> Expand All
+        </button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" id="collapseAll">
+            <i class="bi bi-arrows-collapse"></i> Collapse All
+        </button>
+    </div>
+    {% if user.is_admin %}
+    <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="collapse" data-bs-target="#createCompanyOKRForm">
+        <i class="bi bi-plus-circle"></i> Create Company OKR
+    </button>
+    {% endif %}
+</div>
+
+<!-- Create Company OKR Form (Collapsible) -->
+{% if user.is_admin %}
+<div class="collapse mb-3" id="createCompanyOKRForm">
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="card-title mb-0"><i class="bi bi-plus-circle me-1"></i> Create New Company OKR</h5>
+        </div>
+        <div class="card-body">
+            <form method="post" action="{% url 'okr_dashboard:company_okr_create' %}">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="id_cycle" class="form-label">Cycle <span class="text-danger">*</span></label>
+                    <select name="cycle" id="id_cycle" class="form-select" required>
+                        <option value="">Select a cycle</option>
+                        {% for cycle in cycles %}
+                        <option value="{{ cycle.id }}" {% if cycle.is_active %}selected{% endif %}>
+                            {{ cycle.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <div class="form-text">Target completion date will be set to the cycle's end date</div>
+                </div>
+                <div class="mb-3">
+                    <label for="id_title" class="form-label">Title <span class="text-danger">*</span></label>
+                    <input type="text" name="title" id="id_title" class="form-control" placeholder="A clear, inspiring company-wide goal" required>
+                </div>
+                <div class="mb-3">
+                    <label for="id_description" class="form-label">Description</label>
+                    <textarea name="description" id="id_description" class="form-control" rows="3" placeholder="Detailed description of the company objective"></textarea>
+                </div>
+                <div class="d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-secondary" data-bs-toggle="collapse" data-bs-target="#createCompanyOKRForm">
+                        <i class="bi bi-x"></i> Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle"></i> Create Company OKR
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- OKR Tree -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title"><i class="bi bi-diagram-3 me-1"></i> OKR Hierarchy</h3>
+    </div>
+    <div class="card-body">
+        {% if company_okrs %}
+        <ul class="okr-tree">
+            {% for company_okr in company_okrs %}
+            <li class="okr-item company-okr">
+                <div class="okr-header">
+                    <div onclick="toggleChildren(this.closest('.okr-header'))" style="flex: 1; cursor: pointer;">
+                        <i class="bi bi-chevron-right toggle-icon me-2"></i>
+                        <i class="bi bi-bullseye text-primary me-2"></i>
+                        <strong>{{ company_okr.title }}</strong>
+                        <small class="text-muted ms-2">
+                            <i class="bi bi-calendar3"></i> {{ company_okr.cycle.name }}
+                        </small>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="progress" style="width: 150px; height: 20px;">
+                            <div class="progress-bar
+                                {% if company_okr.progress >= 90 %}bg-success
+                                {% elif company_okr.progress >= 70 %}bg-warning
+                                {% elif company_okr.progress > 0 %}bg-danger
+                                {% else %}bg-secondary{% endif %}"
+                                style="width: {{ company_okr.progress }}%">
+                                {{ company_okr.progress|floatformat:0 }}%
+                            </div>
+                        </div>
+                        <span class="badge
+                            {% if company_okr.status == 'completed' %}text-bg-success
+                            {% elif company_okr.status == 'on_track' %}text-bg-primary
+                            {% elif company_okr.status == 'at_risk' %}text-bg-warning
+                            {% elif company_okr.status == 'behind' %}text-bg-danger
+                            {% else %}text-bg-secondary{% endif %}">
+                            {{ company_okr.get_status_display }}
+                        </span>
+                        {% if user.is_admin %}
+                        <div class="btn-group btn-group-sm" role="group">
+                            <button type="button" class="btn btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#editCompanyOKR{{ company_okr.id }}" onclick="event.stopPropagation()">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteCompanyOKR{{ company_okr.id }}" onclick="event.stopPropagation()">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if user.is_admin %}
+                <!-- Edit Company OKR Form (Collapsible) -->
+                <div class="collapse mt-2" id="editCompanyOKR{{ company_okr.id }}">
+                    <div class="card">
+                        <div class="card-header bg-info text-white">
+                            <h6 class="card-title mb-0"><i class="bi bi-pencil me-1"></i> Edit Company OKR</h6>
+                        </div>
+                        <div class="card-body">
+                            <form method="post" action="{% url 'okr_dashboard:company_okr_update' company_okr.id %}">
+                                {% csrf_token %}
+                                <div class="mb-3">
+                                    <label for="edit_cycle_{{ company_okr.id }}" class="form-label">Cycle <span class="text-danger">*</span></label>
+                                    <select name="cycle" id="edit_cycle_{{ company_okr.id }}" class="form-select" required>
+                                        {% for cycle in cycles %}
+                                        <option value="{{ cycle.id }}" {% if cycle.id == company_okr.cycle.id %}selected{% endif %}>
+                                            {{ cycle.name }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                    <div class="form-text">Changing cycle will update target completion date</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="edit_title_{{ company_okr.id }}" class="form-label">Title <span class="text-danger">*</span></label>
+                                    <input type="text" name="title" id="edit_title_{{ company_okr.id }}" class="form-control" value="{{ company_okr.title }}" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="edit_description_{{ company_okr.id }}" class="form-label">Description</label>
+                                    <textarea name="description" id="edit_description_{{ company_okr.id }}" class="form-control" rows="3">{{ company_okr.description }}</textarea>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="edit_status_{{ company_okr.id }}" class="form-label">Status</label>
+                                    <select name="status" id="edit_status_{{ company_okr.id }}" class="form-select">
+                                        <option value="not_started" {% if company_okr.status == 'not_started' %}selected{% endif %}>Not Started</option>
+                                        <option value="on_track" {% if company_okr.status == 'on_track' %}selected{% endif %}>On Track</option>
+                                        <option value="at_risk" {% if company_okr.status == 'at_risk' %}selected{% endif %}>At Risk</option>
+                                        <option value="behind" {% if company_okr.status == 'behind' %}selected{% endif %}>Behind</option>
+                                        <option value="completed" {% if company_okr.status == 'completed' %}selected{% endif %}>Completed</option>
+                                    </select>
+                                </div>
+                                <div class="d-flex justify-content-end gap-2">
+                                    <button type="button" class="btn btn-secondary btn-sm" data-bs-toggle="collapse" data-bs-target="#editCompanyOKR{{ company_okr.id }}">
+                                        <i class="bi bi-x"></i> Cancel
+                                    </button>
+                                    <button type="submit" class="btn btn-primary btn-sm">
+                                        <i class="bi bi-check-circle"></i> Update Company OKR
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Delete Confirmation Modal -->
+                <div class="modal fade" id="deleteCompanyOKR{{ company_okr.id }}" tabindex="-1" aria-labelledby="deleteCompanyOKRLabel{{ company_okr.id }}" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header bg-danger text-white">
+                                <h5 class="modal-title" id="deleteCompanyOKRLabel{{ company_okr.id }}">
+                                    <i class="bi bi-exclamation-triangle me-2"></i>Confirm Deletion
+                                </h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p>Are you sure you want to delete the Company OKR:</p>
+                                <p class="fw-bold">"{{ company_okr.title }}"</p>
+                                <p class="text-danger"><i class="bi bi-exclamation-triangle"></i> This will also delete all associated Department OKRs, Key Results, and Initiatives.</p>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                    <i class="bi bi-x"></i> Cancel
+                                </button>
+                                <form method="post" action="{% url 'okr_dashboard:company_okr_delete' company_okr.id %}" style="display: inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-danger">
+                                        <i class="bi bi-trash"></i> Delete Company OKR
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Department OKRs -->
+                <div class="okr-children">
+                    {% for dept_okr in company_okr.department_okrs.all %}
+                    <div class="okr-item department-okr">
+                        <div class="okr-header" onclick="toggleChildren(this)">
+                            <div>
+                                <i class="bi bi-chevron-right toggle-icon me-2"></i>
+                                <i class="bi bi-building text-success me-2"></i>
+                                <strong>{{ dept_okr.title }}</strong>
+                                <span class="badge text-bg-secondary ms-2">{{ dept_okr.department.name }}</span>
+                                {% if dept_okr.owner %}
+                                <small class="text-muted ms-2">
+                                    <i class="bi bi-person"></i> {{ dept_okr.owner }}
+                                </small>
+                                {% endif %}
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <div class="progress me-2" style="width: 120px; height: 18px;">
+                                    <div class="progress-bar
+                                        {% if dept_okr.progress >= 90 %}bg-success
+                                        {% elif dept_okr.progress >= 70 %}bg-warning
+                                        {% elif dept_okr.progress > 0 %}bg-danger
+                                        {% else %}bg-secondary{% endif %}"
+                                        style="width: {{ dept_okr.progress }}%">
+                                        {{ dept_okr.progress|floatformat:0 }}%
+                                    </div>
+                                </div>
+                                <span class="badge
+                                    {% if dept_okr.status == 'completed' %}text-bg-success
+                                    {% elif dept_okr.status == 'on_track' %}text-bg-primary
+                                    {% elif dept_okr.status == 'at_risk' %}text-bg-warning
+                                    {% elif dept_okr.status == 'behind' %}text-bg-danger
+                                    {% else %}text-bg-secondary{% endif %}">
+                                    {{ dept_okr.get_status_display }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Key Results -->
+                        <div class="okr-children">
+                            {% for kr in dept_okr.key_results.all %}
+                            <div class="okr-item key-result">
+                                <div class="okr-header" onclick="toggleChildren(this)">
+                                    <div>
+                                        <i class="bi bi-chevron-right toggle-icon me-2"></i>
+                                        <i class="bi bi-graph-up text-warning me-2"></i>
+                                        {{ kr.title }}
+                                        <small class="text-muted ms-2">
+                                            ({{ kr.current_value }}/{{ kr.target_value }} {{ kr.unit }})
+                                        </small>
+                                        {% if kr.owner %}
+                                        <small class="text-muted ms-2">
+                                            <i class="bi bi-person"></i> {{ kr.owner }}
+                                        </small>
+                                        {% endif %}
+                                    </div>
+                                    <div class="d-flex align-items-center">
+                                        <div class="progress me-2" style="width: 100px; height: 16px;">
+                                            <div class="progress-bar
+                                                {% if kr.progress >= 90 %}bg-success
+                                                {% elif kr.progress >= 70 %}bg-warning
+                                                {% elif kr.progress > 0 %}bg-danger
+                                                {% else %}bg-secondary{% endif %}"
+                                                style="width: {{ kr.progress }}%">
+                                            </div>
+                                        </div>
+                                        <span class="badge
+                                            {% if kr.status == 'completed' %}text-bg-success
+                                            {% elif kr.status == 'on_track' %}text-bg-primary
+                                            {% elif kr.status == 'at_risk' %}text-bg-warning
+                                            {% elif kr.status == 'behind' %}text-bg-danger
+                                            {% else %}text-bg-secondary{% endif %}">
+                                            {{ kr.get_status_display }}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <!-- Initiatives -->
+                                <div class="okr-children">
+                                    {% for initiative in kr.initiatives.all %}
+                                    <div class="okr-item initiative">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <i class="bi bi-list-task text-info me-2"></i>
+                                                {{ initiative.title }}
+                                                {% if initiative.owner %}
+                                                <small class="text-muted ms-2">
+                                                    <i class="bi bi-person"></i> {{ initiative.owner }}
+                                                </small>
+                                                {% endif %}
+                                            </div>
+                                            <span class="badge
+                                                {% if initiative.status == 'done' %}text-bg-success
+                                                {% elif initiative.status == 'in_progress' %}text-bg-primary
+                                                {% else %}text-bg-secondary{% endif %}">
+                                                {{ initiative.get_status_display }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    {% empty %}
+                                    <div class="text-muted ms-4 small">
+                                        <i class="bi bi-info-circle"></i> No initiatives
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% empty %}
+                            <div class="text-muted ms-4 small">
+                                <i class="bi bi-info-circle"></i> No key results
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-muted ms-4 small">
+                        <i class="bi bi-info-circle"></i> No department OKRs
+                    </div>
+                    {% endfor %}
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div class="text-center text-muted py-5">
+            <i class="bi bi-inbox fs-1"></i>
+            <p class="mt-2">No OKRs found matching your criteria.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Toggle children visibility
+    function toggleChildren(element) {
+        const parent = element.closest('.okr-item');
+        const children = parent.querySelector(':scope > .okr-children');
+        const icon = element.querySelector('.toggle-icon');
+
+        if (children) {
+            children.classList.toggle('show');
+            if (icon) {
+                icon.classList.toggle('rotated');
+            }
+        }
+    }
+
+    // Expand all
+    document.getElementById('expandAll').addEventListener('click', function() {
+        document.querySelectorAll('.okr-children').forEach(el => el.classList.add('show'));
+        document.querySelectorAll('.toggle-icon').forEach(el => el.classList.add('rotated'));
+    });
+
+    // Collapse all
+    document.getElementById('collapseAll').addEventListener('click', function() {
+        document.querySelectorAll('.okr-children').forEach(el => el.classList.remove('show'));
+        document.querySelectorAll('.toggle-icon').forEach(el => el.classList.remove('rotated'));
+    });
+</script>
+{% endblock %}

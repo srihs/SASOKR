@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if object %}Edit Fiscal Year{% else %}Create Fiscal Year{% endif %} - SAS OKR{% endblock %}
+
+{% block page_title %}{% if object %}Edit Fiscal Year{% else %}Create New Fiscal Year{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 col-md-10 mx-auto">
+        <div class="card">
+            <div class="card-header {% if object %}bg-info text-white{% else %}bg-primary text-white{% endif %}">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-{% if object %}pencil{% else %}plus-circle{% endif %} me-1"></i>
+                    {% if object %}Edit Fiscal Year{% else %}Create New Fiscal Year{% endif %}
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label for="id_year" class="form-label">
+                            Year <span class="text-danger">*</span>
+                        </label>
+                        <input type="number" name="year" id="id_year" class="form-control"
+                               value="{% if object %}{{ object.year }}{% endif %}"
+                               placeholder="e.g., 2026, 2027" required min="2000" max="2100">
+                        <div class="form-text">Enter the fiscal year (e.g., 2026)</div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="id_start_date" class="form-label">
+                                Start Date <span class="text-danger">*</span>
+                            </label>
+                            <input type="date" name="start_date" id="id_start_date" class="form-control"
+                                   value="{% if object %}{{ object.start_date|date:'Y-m-d' }}{% endif %}" required>
+                            <div class="form-text">First day of the fiscal year</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="id_end_date" class="form-label">
+                                End Date <span class="text-danger">*</span>
+                            </label>
+                            <input type="date" name="end_date" id="id_end_date" class="form-control"
+                                   value="{% if object %}{{ object.end_date|date:'Y-m-d' }}{% endif %}" required>
+                            <div class="form-text">Last day of the fiscal year</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between gap-2">
+                        <a href="{% url 'okr_dashboard:fiscal_year_list' %}" class="btn btn-secondary">
+                            <i class="bi bi-x"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-{% if object %}info{% else %}primary{% endif %}">
+                            <i class="bi bi-{% if object %}check-circle{% else %}plus-circle{% endif %}"></i>
+                            {% if object %}Update Fiscal Year{% else %}Create Fiscal Year{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

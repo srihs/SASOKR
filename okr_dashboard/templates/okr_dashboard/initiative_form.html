@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if object %}Edit Initiative{% else %}Create Initiative{% endif %} - SAS OKR{% endblock %}
+
+{% block page_title %}{% if object %}Edit Initiative{% else %}Create New Initiative{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 col-md-10 mx-auto">
+        <div class="card">
+            <div class="card-header {% if object %}bg-info text-white{% else %}bg-primary text-white{% endif %}">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-{% if object %}pencil{% else %}plus-circle{% endif %} me-1"></i>
+                    {% if object %}Edit Initiative{% else %}Create New Initiative{% endif %}
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label for="id_key_result" class="form-label">
+                            Key Result <span class="text-danger">*</span>
+                        </label>
+                        <select name="key_result" id="id_key_result" class="form-select" required>
+                            <option value="">---------</option>
+                            {% for kr in form.key_result.field.queryset %}
+                            <option value="{{ kr.pk }}" {% if object and object.key_result_id == kr.pk %}selected{% endif %}>
+                                {{ kr.title }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        {% if form.key_result.errors %}
+                        <div class="text-danger small mt-1">{{ form.key_result.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_title" class="form-label">
+                            Title <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" name="title" id="id_title" class="form-control"
+                               value="{% if object %}{{ object.title }}{% endif %}"
+                               placeholder="Enter initiative title" required>
+                        {% if form.title.errors %}
+                        <div class="text-danger small mt-1">{{ form.title.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_description" class="form-label">
+                            Description
+                        </label>
+                        <textarea name="description" id="id_description" class="form-control" rows="3"
+                                  placeholder="Enter initiative description">{% if object %}{{ object.description|default:"" }}{% endif %}</textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_owner" class="form-label">
+                            Owner
+                        </label>
+                        <select name="owner" id="id_owner" class="form-select">
+                            <option value="">---------</option>
+                            {% for u in form.owner.field.queryset %}
+                            <option value="{{ u.pk }}" {% if object and object.owner_id == u.pk %}selected{% endif %}>
+                                {{ u.get_full_name|default:u.username }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-text">Select the user responsible for this initiative.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_status" class="form-label">
+                            Status <span class="text-danger">*</span>
+                        </label>
+                        <select name="status" id="id_status" class="form-select" required>
+                            {% for value, label in form.status.field.choices %}
+                            <option value="{{ value }}" {% if object and object.status == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="id_start_date" class="form-label">
+                                Start Date
+                            </label>
+                            <input type="date" name="start_date" id="id_start_date" class="form-control"
+                                   value="{% if object and object.start_date %}{{ object.start_date|date:'Y-m-d' }}{% endif %}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="id_end_date" class="form-label">
+                                End Date
+                            </label>
+                            <input type="date" name="end_date" id="id_end_date" class="form-control"
+                                   value="{% if object and object.end_date %}{{ object.end_date|date:'Y-m-d' }}{% endif %}">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="id_budget" class="form-label">
+                                Budget
+                            </label>
+                            <input type="number" name="budget" id="id_budget" class="form-control" step="0.01"
+                                   value="{% if object and object.budget %}{{ object.budget }}{% endif %}"
+                                   placeholder="0.00">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="id_actual_spend" class="form-label">
+                                Actual Spend
+                            </label>
+                            <input type="number" name="actual_spend" id="id_actual_spend" class="form-control" step="0.01"
+                                   value="{% if object and object.actual_spend %}{{ object.actual_spend }}{% endif %}"
+                                   placeholder="0.00">
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between gap-2">
+                        <a href="{% url 'okr_dashboard:initiative_list' %}" class="btn btn-secondary">
+                            <i class="bi bi-x"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-{% if object %}info{% else %}primary{% endif %}">
+                            <i class="bi bi-{% if object %}check-circle{% else %}plus-circle{% endif %}"></i>
+                            {% if object %}Update Initiative{% else %}Create Initiative{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

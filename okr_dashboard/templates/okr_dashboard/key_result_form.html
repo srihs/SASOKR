@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if object %}Edit Key Result{% else %}Create Key Result{% endif %} - SAS OKR{% endblock %}
+
+{% block page_title %}{% if object %}Edit Key Result{% else %}Create New Key Result{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 col-md-10 mx-auto">
+        <div class="card">
+            <div class="card-header {% if object %}bg-info text-white{% else %}bg-primary text-white{% endif %}">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-{% if object %}pencil{% else %}plus-circle{% endif %} me-1"></i>
+                    {% if object %}Edit Key Result{% else %}Create New Key Result{% endif %}
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label for="id_department_okr" class="form-label">
+                            Department OKR <span class="text-danger">*</span>
+                        </label>
+                        <select name="department_okr" id="id_department_okr" class="form-select" required>
+                            <option value="">---------</option>
+                            {% for dokr in form.department_okr.field.queryset %}
+                            <option value="{{ dokr.pk }}" {% if object and object.department_okr_id == dokr.pk %}selected{% endif %}>
+                                {{ dokr }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-text">Select the parent Department OKR.</div>
+                        {% if form.department_okr.errors %}
+                        <div class="text-danger small mt-1">{{ form.department_okr.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_title" class="form-label">
+                            Title <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" name="title" id="id_title" class="form-control"
+                               value="{% if object %}{{ object.title }}{% endif %}"
+                               placeholder="A measurable outcome" required>
+                        {% if form.title.errors %}
+                        <div class="text-danger small mt-1">{{ form.title.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_description" class="form-label">
+                            Description
+                        </label>
+                        <textarea name="description" id="id_description" class="form-control" rows="3"
+                                  placeholder="Detailed description of the key result">{% if object %}{{ object.description|default:"" }}{% endif %}</textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_owner" class="form-label">
+                            Owner
+                        </label>
+                        <select name="owner" id="id_owner" class="form-select">
+                            <option value="">---------</option>
+                            {% for u in form.owner.field.queryset %}
+                            <option value="{{ u.pk }}" {% if object and object.owner_id == u.pk %}selected{% endif %}>
+                                {{ u.get_full_name|default:u.username }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-text">Select the owner of this key result.</div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="id_type" class="form-label">
+                                Type <span class="text-danger">*</span>
+                            </label>
+                            <select name="type" id="id_type" class="form-select" required>
+                                <option value="numeric" {% if object and object.type == 'numeric' %}selected{% endif %}>Numeric</option>
+                                <option value="percentage" {% if object and object.type == 'percentage' %}selected{% endif %}>Percentage</option>
+                                <option value="boolean" {% if object and object.type == 'boolean' %}selected{% endif %}>Boolean</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="id_unit" class="form-label">
+                                Unit
+                            </label>
+                            <input type="text" name="unit" id="id_unit" class="form-control"
+                                   value="{% if object %}{{ object.unit }}{% endif %}"
+                                   placeholder="e.g., %, $, users, features">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="id_target_value" class="form-label">
+                                Target Value <span class="text-danger">*</span>
+                            </label>
+                            <input type="number" name="target_value" id="id_target_value" class="form-control"
+                                   value="{% if object %}{{ object.target_value }}{% endif %}"
+                                   step="0.01" required>
+                            <div class="form-text">The goal value to achieve.</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="id_current_value" class="form-label">
+                                Current Value
+                            </label>
+                            <input type="number" name="current_value" id="id_current_value" class="form-control"
+                                   value="{% if object %}{{ object.current_value }}{% else %}0.00{% endif %}"
+                                   step="0.01">
+                            <div class="form-text">The current progress value.</div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_status" class="form-label">
+                            Status
+                        </label>
+                        <select name="status" id="id_status" class="form-select">
+                            <option value="not_started" {% if object and object.status == 'not_started' %}selected{% endif %}>Not Started</option>
+                            <option value="on_track" {% if object and object.status == 'on_track' %}selected{% endif %}>On Track</option>
+                            <option value="at_risk" {% if object and object.status == 'at_risk' %}selected{% endif %}>At Risk</option>
+                            <option value="behind" {% if object and object.status == 'behind' %}selected{% endif %}>Behind</option>
+                            <option value="completed" {% if object and object.status == 'completed' %}selected{% endif %}>Completed</option>
+                        </select>
+                    </div>
+
+                    <div class="d-flex justify-content-between gap-2">
+                        <a href="{% url 'okr_dashboard:key_result_list' %}" class="btn btn-secondary">
+                            <i class="bi bi-x"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-{% if object %}info{% else %}primary{% endif %}">
+                            <i class="bi bi-{% if object %}check-circle{% else %}plus-circle{% endif %}"></i>
+                            {% if object %}Update Key Result{% else %}Create Key Result{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

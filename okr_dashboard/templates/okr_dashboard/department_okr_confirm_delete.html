@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Department OKR - SAS OKR{% endblock %}
+
+{% block page_title %}Delete Department OKR{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-6 col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-exclamation-triangle me-1"></i>
+                    Confirm Deletion
+                </h5>
+            </div>
+            <div class="card-body">
+                <p>Are you sure you want to delete the Department OKR:</p>
+                <p class="fw-bold fs-5">"{{ object.title }}"</p>
+                {% if object.department %}
+                <p class="text-muted">
+                    <i class="bi bi-diagram-2"></i> Department: {{ object.department.name }}
+                </p>
+                {% endif %}
+                {% if object.owner %}
+                <p class="text-muted">
+                    <i class="bi bi-person"></i> Owner: {{ object.owner.get_full_name|default:object.owner.username }}
+                </p>
+                {% endif %}
+
+                {% if object.key_results.count > 0 %}
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <strong>Warning:</strong> This Department OKR has {{ object.key_results.count }} Key Result{{ object.key_results.count|pluralize }}.
+                    Deleting it will also delete all associated Key Results and their Initiatives.
+                </div>
+                {% endif %}
+
+                <form method="post" class="mt-4">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-between gap-2">
+                        <a href="{% url 'okr_dashboard:department_okr_list' %}" class="btn btn-secondary">
+                            <i class="bi bi-x"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Delete Department OKR
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
