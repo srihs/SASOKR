@@ -22,8 +22,8 @@
                         <label for="id_key_result" class="form-label">
                             Key Result <span class="text-danger">*</span>
                         </label>
-                        <select name="key_result" id="id_key_result" class="form-select" required>
-                            <option value="">---------</option>
+                        <select name="key_result" id="id_key_result" class="form-control select2bs4" required>
+                            <option value="">- Select Key Result -</option>
                             {% for kr in form.key_result.field.queryset %}
                             <option value="{{ kr.pk }}" {% if object and object.key_result_id == kr.pk %}selected{% endif %}>
                                 {{ kr.title }}
@@ -59,8 +59,8 @@
                         <label for="id_owner" class="form-label">
                             Owner
                         </label>
-                        <select name="owner" id="id_owner" class="form-select">
-                            <option value="">---------</option>
+                        <select name="owner" id="id_owner" class="form-control select2bs4">
+                            <option value="">- Select Owner -</option>
                             {% for u in form.owner.field.queryset %}
                             <option value="{{ u.pk }}" {% if object and object.owner_id == u.pk %}selected{% endif %}>
                                 {{ u.get_full_name|default:u.username }}
@@ -74,7 +74,7 @@
                         <label for="id_status" class="form-label">
                             Status <span class="text-danger">*</span>
                         </label>
-                        <select name="status" id="id_status" class="form-select" required>
+                        <select name="status" id="id_status" class="form-control select2bs4" required>
                             {% for value, label in form.status.field.choices %}
                             <option value="{{ value }}" {% if object and object.status == value %}selected{% endif %}>
                                 {{ label }}

@@ -43,7 +43,8 @@ urlpatterns = [
 
     # Department OKR CRUD (Admin only)
     path('department-okrs/', views.DepartmentOKRListView.as_view(), name='department_okr_list'),
-    path('department-okr/create/', views.DepartmentOKRCreateView.as_view(), name='department_okr_create'),
+    path('department-okr/create/<int:step>/', views.DepartmentOKRWizardView.as_view(), name='department_okr_create'),
+    path('department-okr/create/cancel/', views.department_okr_create_cancel, name='department_okr_create_cancel'),
     path('department-okr/<int:pk>/update/', views.DepartmentOKRUpdateView.as_view(), name='department_okr_update'),
     path('department-okr/<int:pk>/delete/', views.DepartmentOKRDeleteView.as_view(), name='department_okr_delete'),
 
@@ -67,7 +68,7 @@ urlpatterns = [
     ),
     path(
         'logout/',
-        auth_views.LogoutView.as_view(),
+        auth_views.LogoutView.as_view(next_page='okr_dashboard:login'),
         name='logout'
     ),
 ]

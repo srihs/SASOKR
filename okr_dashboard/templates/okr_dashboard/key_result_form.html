@@ -22,8 +22,8 @@
                         <label for="id_department_okr" class="form-label">
                             Department OKR <span class="text-danger">*</span>
                         </label>
-                        <select name="department_okr" id="id_department_okr" class="form-select" required>
-                            <option value="">---------</option>
+                        <select name="department_okr" id="id_department_okr" class="form-control select2bs4" required>
+                            <option value="">- Select Department OKR -</option>
                             {% for dokr in form.department_okr.field.queryset %}
                             <option value="{{ dokr.pk }}" {% if object and object.department_okr_id == dokr.pk %}selected{% endif %}>
                                 {{ dokr }}
@@ -60,8 +60,8 @@
                         <label for="id_owner" class="form-label">
                             Owner
                         </label>
-                        <select name="owner" id="id_owner" class="form-select">
-                            <option value="">---------</option>
+                        <select name="owner" id="id_owner" class="form-control select2bs4">
+                            <option value="">- Select Owner -</option>
                             {% for u in form.owner.field.queryset %}
                             <option value="{{ u.pk }}" {% if object and object.owner_id == u.pk %}selected{% endif %}>
                                 {{ u.get_full_name|default:u.username }}
@@ -76,7 +76,7 @@
                             <label for="id_type" class="form-label">
                                 Type <span class="text-danger">*</span>
                             </label>
-                            <select name="type" id="id_type" class="form-select" required>
+                            <select name="type" id="id_type" class="form-control select2bs4" required>
                                 <option value="numeric" {% if object and object.type == 'numeric' %}selected{% endif %}>Numeric</option>
                                 <option value="percentage" {% if object and object.type == 'percentage' %}selected{% endif %}>Percentage</option>
                                 <option value="boolean" {% if object and object.type == 'boolean' %}selected{% endif %}>Boolean</option>
@@ -117,7 +117,7 @@
                         <label for="id_status" class="form-label">
                             Status
                         </label>
-                        <select name="status" id="id_status" class="form-select">
+                        <select name="status" id="id_status" class="form-control select2bs4">
                             <option value="not_started" {% if object and object.status == 'not_started' %}selected{% endif %}>Not Started</option>
                             <option value="on_track" {% if object and object.status == 'on_track' %}selected{% endif %}>On Track</option>
                             <option value="at_risk" {% if object and object.status == 'at_risk' %}selected{% endif %}>At Risk</option>

@@ -57,6 +57,20 @@ class User(AbstractUser):
         """Check if the user has the Team Member role."""
         return self.role == self.Role.TEAM_MEMBER
 
+    @property
+    def department(self):
+        """Return the department this user leads, or None.
+
+        Department heads are linked to departments via the Department.lead
+        ForeignKey. This property provides a convenient shortcut to retrieve
+        the first department the user leads, enabling consistent access
+        patterns like ``user.department`` across RBAC logic.
+
+        Returns:
+            Department instance or None.
+        """
+        return self.led_departments.first()
+
 
 class FiscalYear(models.Model):
     """Represents a fiscal year for OKR tracking."""
@@ -129,7 +143,7 @@ class Department(models.Model):
 
 
 class CompanyOKR(models.Model):
-    """High-level company-wide objective."""
+    """High-level company-wide objective scoped to a fiscal year."""
 
     STATUS_CHOICES = [
         ('not_started', 'Not Started'),
@@ -139,10 +153,11 @@ class CompanyOKR(models.Model):
         ('completed', 'Completed'),
     ]
 
-    cycle = models.ForeignKey(
-        Cycle,
+    fiscal_year = models.ForeignKey(
+        FiscalYear,
         on_delete=models.CASCADE,
-        related_name='company_okrs'
+        related_name='company_okrs',
+        help_text="The fiscal year this company OKR belongs to"
     )
     title = models.CharField(
         max_length=255,
@@ -172,7 +187,7 @@ class CompanyOKR(models.Model):
     class Meta:
         verbose_name = 'Company OKR'
         verbose_name_plural = 'Company OKRs'
-        ordering = ['-cycle__fiscal_year__year', 'title']
+        ordering = ['-fiscal_year__year', 'title']
 
     def __str__(self):
         return self.title

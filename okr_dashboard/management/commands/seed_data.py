@@ -61,8 +61,7 @@ class Command(BaseCommand):
         departments = self.create_departments(admin_user)
 
         # Step 4: Create Company OKRs
-        active_cycle = cycles['Q1_2026']
-        company_okrs = self.create_company_okrs(active_cycle, admin_user)
+        company_okrs = self.create_company_okrs(fiscal_years[2026], admin_user)
 
         # Step 5: Create Department OKRs
         dept_okrs = self.create_department_okrs(
@@ -163,8 +162,8 @@ class Command(BaseCommand):
 
         return departments
 
-    def create_company_okrs(self, active_cycle, admin_user):
-        """Create sample Company OKRs for the active cycle."""
+    def create_company_okrs(self, fiscal_year, admin_user):
+        """Create sample Company OKRs for the given fiscal year."""
         company_okr_data = [
             {
                 'title': 'Achieve $50M Revenue with 15% Growth',
@@ -198,12 +197,11 @@ class Command(BaseCommand):
         company_okrs = []
         for data in company_okr_data:
             okr, created = CompanyOKR.objects.get_or_create(
-                cycle=active_cycle,
+                fiscal_year=fiscal_year,
                 title=data['title'],
                 defaults={
                     'description': data['description'],
-                    'owner': admin_user,
-                    'target_completion_date': active_cycle.end_date,
+                    'target_completion_date': fiscal_year.end_date,
                     'progress': data['progress'],
                     'status': data['status'],
                 }
@@ -287,7 +285,7 @@ class Command(BaseCommand):
                 defaults={
                     'description': data['description'],
                     'owner': admin_user,
-                    'target_date': data['company_okr'].cycle.end_date,
+                    'target_date': data['company_okr'].fiscal_year.end_date,
                     'progress': data['progress'],
                     'status': data['status'],
                 }
@@ -592,8 +590,8 @@ class Command(BaseCommand):
                     'description': data['description'],
                     'owner': admin_user,
                     'status': data['status'],
-                    'start_date': data['key_result'].department_okr.company_okr.cycle.start_date,
-                    'end_date': data['key_result'].department_okr.company_okr.cycle.end_date,
+                    'start_date': data['key_result'].department_okr.company_okr.fiscal_year.start_date,
+                    'end_date': data['key_result'].department_okr.company_okr.fiscal_year.end_date,
                     'budget': data['budget'],
                     'actual_spend': data['actual_spend'],
                 }

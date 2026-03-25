@@ -1,0 +1,223 @@
+{% extends 'okr_dashboard/wizard/wizard_base.html' %}
+
+{% block wizard_content %}
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        <form method="post" action="{% url 'okr_dashboard:department_okr_create' step=3 %}" id="initiative-form">
+            {% csrf_token %}
+
+            {% for kr_group in kr_formsets %}
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-key me-1"></i>
+                        Key Result #{{ kr_group.kr_index|add:1 }}: {{ kr_group.kr_title }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-3">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Add initiatives to support this key result. Initiatives are optional.
+                    </p>
+
+                    {{ kr_group.formset.management_form }}
+
+                    <div id="initiative-container-{{ kr_group.kr_index }}" class="initiative-container" data-prefix="initiatives_{{ kr_group.kr_index }}">
+                        {% for form in kr_group.formset %}
+                        <div class="card mb-3 border initiative-form-row {% if form.cleaned_data.DELETE %}d-none{% endif %}">
+                            <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                                <h6 class="card-title mb-0">
+                                    <i class="bi bi-rocket-takeoff me-1"></i>
+                                    Initiative #<span class="init-number">{{ forloop.counter }}</span>
+                                </h6>
+                                <button type="button" class="btn btn-sm btn-outline-danger btn-remove-init" title="Remove Initiative">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                {% if form.non_field_errors %}
+                                <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                                {% endif %}
+
+                                <!-- Hidden DELETE field -->
+                                <input type="hidden" name="{{ form.prefix }}-DELETE" id="id_{{ form.prefix }}-DELETE" value="{{ form.DELETE.value|default:'' }}">
+                                {% if form.instance.pk %}
+                                <input type="hidden" name="{{ form.prefix }}-id" id="id_{{ form.prefix }}-id" value="{{ form.instance.pk }}">
+                                {% endif %}
+
+                                <div class="mb-3">
+                                    <label for="id_{{ form.prefix }}-title" class="form-label">
+                                        Title <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" name="{{ form.prefix }}-title" id="id_{{ form.prefix }}-title"
+                                           class="form-control" value="{{ form.title.value|default:'' }}"
+                                           placeholder="Enter initiative title">
+                                    {% if form.title.errors %}
+                                    <div class="text-danger small mt-1">{{ form.title.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="id_{{ form.prefix }}-description" class="form-label">Description</label>
+                                    <textarea name="{{ form.prefix }}-description" id="id_{{ form.prefix }}-description"
+                                              class="form-control" rows="2"
+                                              placeholder="Enter initiative description">{{ form.description.value|default:'' }}</textarea>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="id_{{ form.prefix }}-owner" class="form-label">Owner</label>
+                                        {{ form.owner }}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="id_{{ form.prefix }}-status" class="form-label">Status</label>
+                                        {{ form.status }}
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <label for="id_{{ form.prefix }}-start_date" class="form-label">Start Date</label>
+                                        <input type="date" name="{{ form.prefix }}-start_date" id="id_{{ form.prefix }}-start_date"
+                                               class="form-control" value="{{ form.start_date.value|default:'' }}">
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label for="id_{{ form.prefix }}-end_date" class="form-label">End Date</label>
+                                        <input type="date" name="{{ form.prefix }}-end_date" id="id_{{ form.prefix }}-end_date"
+                                               class="form-control" value="{{ form.end_date.value|default:'' }}">
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label for="id_{{ form.prefix }}-budget" class="form-label">Budget</label>
+                                        <input type="number" name="{{ form.prefix }}-budget" id="id_{{ form.prefix }}-budget"
+                                               class="form-control" value="{{ form.budget.value|default:'' }}"
+                                               step="0.01" placeholder="0.00">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <button type="button" class="btn btn-outline-info btn-add-init" data-kr-index="{{ kr_group.kr_index }}">
+                        <i class="bi bi-plus-circle me-1"></i> Add Initiative
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+
+            <div class="d-flex justify-content-between gap-2">
+                <a href="{% url 'okr_dashboard:department_okr_create' step=2 %}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left me-1"></i> Back
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    Next: Review <i class="bi bi-arrow-right ms-1"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+
+    // Store clean templates for each KR's initiative form (before Select2 modifies them)
+    var cleanTemplates = {};
+    document.querySelectorAll('.initiative-container').forEach(function(container) {
+        var prefix = container.getAttribute('data-prefix');
+        var firstForm = container.querySelector('.initiative-form-row');
+        if (firstForm) {
+            var tpl = firstForm.cloneNode(true);
+            tpl.querySelectorAll('.select2-container').forEach(function(el) { el.remove(); });
+            tpl.querySelectorAll('.select2-hidden-accessible').forEach(function(el) {
+                el.classList.remove('select2-hidden-accessible');
+                el.removeAttribute('data-select2-id');
+                el.removeAttribute('aria-hidden');
+                el.removeAttribute('tabindex');
+                el.style.display = '';
+            });
+            cleanTemplates[prefix] = tpl;
+        }
+    });
+
+    document.querySelectorAll('.btn-add-init').forEach(function(addBtn) {
+        addBtn.addEventListener('click', function() {
+            var krIndex = this.getAttribute('data-kr-index');
+            var container = document.getElementById('initiative-container-' + krIndex);
+            var prefix = container.getAttribute('data-prefix');
+            var totalFormsInput = document.getElementById('id_' + prefix + '-TOTAL_FORMS');
+            var totalForms = parseInt(totalFormsInput.value);
+
+            var newForm = cleanTemplates[prefix].cloneNode(true);
+
+            // Build regex to replace the form index in names/ids
+            var oldPrefix = prefix + '-' + '\\d+';
+            var newPrefix = prefix + '-' + totalForms;
+            var regex = new RegExp(oldPrefix, 'g');
+
+            newForm.querySelectorAll('input, select, textarea').forEach(function(el) {
+                if (el.name) el.name = el.name.replace(regex, newPrefix);
+                if (el.id) el.id = el.id.replace(regex, newPrefix);
+            });
+            newForm.querySelectorAll('label').forEach(function(el) {
+                if (el.htmlFor) el.htmlFor = el.htmlFor.replace(regex, newPrefix);
+            });
+
+            // Clear values
+            newForm.querySelectorAll('input:not([type=hidden]), textarea').forEach(function(el) {
+                el.value = '';
+            });
+            newForm.querySelectorAll('select').forEach(function(el) {
+                el.selectedIndex = 0;
+            });
+
+            // Reset DELETE
+            var deleteField = newForm.querySelector('[name$="-DELETE"]');
+            if (deleteField) deleteField.value = '';
+
+            // Remove id field
+            var idField = newForm.querySelector('[name$="-id"]');
+            if (idField) idField.remove();
+
+            newForm.classList.remove('d-none');
+
+            // Clear errors
+            newForm.querySelectorAll('.text-danger').forEach(function(el) { el.remove(); });
+            newForm.querySelectorAll('.alert-danger').forEach(function(el) { el.remove(); });
+
+            container.appendChild(newForm);
+            totalFormsInput.value = totalForms + 1;
+
+            // Initialize Select2 on the new row
+            $(newForm).find('.select2bs4').select2({ theme: 'bootstrap4' });
+
+            renumberInitiatives(container);
+            attachRemoveHandler(newForm.querySelector('.btn-remove-init'));
+        });
+    });
+
+    function attachRemoveHandler(btn) {
+        if (!btn) return;
+        btn.addEventListener('click', function() {
+            var card = this.closest('.initiative-form-row');
+            var deleteField = card.querySelector('[name$="-DELETE"]');
+            if (deleteField) deleteField.value = 'on';
+            card.classList.add('d-none');
+            renumberInitiatives(card.closest('.initiative-container'));
+        });
+    }
+
+    function renumberInitiatives(container) {
+        var visible = container.querySelectorAll('.initiative-form-row:not(.d-none)');
+        visible.forEach(function(form, idx) {
+            var numberSpan = form.querySelector('.init-number');
+            if (numberSpan) numberSpan.textContent = idx + 1;
+        });
+    }
+
+    // Attach remove handlers to existing forms
+    document.querySelectorAll('.btn-remove-init').forEach(attachRemoveHandler);
+});
+</script>
+{% endblock %}

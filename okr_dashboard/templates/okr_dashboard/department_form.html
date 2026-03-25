@@ -42,8 +42,8 @@
                         <label for="id_lead" class="form-label">
                             Lead
                         </label>
-                        <select name="lead" id="id_lead" class="form-select">
-                            <option value="">---------</option>
+                        <select name="lead" id="id_lead" class="form-control select2bs4">
+                            <option value="">- Select Lead -</option>
                             {% for u in form.lead.field.queryset %}
                             <option value="{{ u.pk }}" {% if object and object.lead_id == u.pk %}selected{% endif %}>
                                 {{ u.get_full_name|default:u.username }}

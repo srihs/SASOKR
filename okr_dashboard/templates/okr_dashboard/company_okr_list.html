@@ -23,16 +23,16 @@
             <form method="post" action="{% url 'okr_dashboard:company_okr_create' %}">
                 {% csrf_token %}
                 <div class="mb-3">
-                    <label for="id_cycle" class="form-label">Cycle <span class="text-danger">*</span></label>
-                    <select name="cycle" id="id_cycle" class="form-select" required>
-                        <option value="">Select a cycle</option>
-                        {% for cycle in cycles %}
-                        <option value="{{ cycle.id }}" {% if cycle.is_active %}selected{% endif %}>
-                            {{ cycle.name }} ({{ cycle.start_date|date:"M d, Y" }} - {{ cycle.end_date|date:"M d, Y" }})
+                    <label for="id_fiscal_year" class="form-label">Fiscal Year <span class="text-danger">*</span></label>
+                    <select name="fiscal_year" id="id_fiscal_year" class="form-control select2bs4" required>
+                        <option value="">- Select Fiscal Year -</option>
+                        {% for fy in fiscal_years %}
+                        <option value="{{ fy.id }}">
+                            FY{{ fy.year }} ({{ fy.start_date|date:"M d, Y" }} - {{ fy.end_date|date:"M d, Y" }})
                         </option>
                         {% endfor %}
                     </select>
-                    <div class="form-text">Target completion date will be set to the cycle's end date</div>
+                    <div class="form-text">Target completion date will be set to the fiscal year's end date</div>
                 </div>
                 <div class="mb-3">
                     <label for="id_title" class="form-label">Title <span class="text-danger">*</span></label>
@@ -66,7 +66,7 @@
                 <thead>
                     <tr>
                         <th>Title</th>
-                        <th>Cycle</th>
+                        <th>Fiscal Year</th>
                         <th>Target Date</th>
                         <th>Progress</th>
                         <th>Status</th>
@@ -83,8 +83,7 @@
                             {% endif %}
                         </td>
                         <td>
-                            {{ okr.cycle.name }}
-                            <br><small class="text-muted">FY{{ okr.cycle.fiscal_year.year }}</small>
+                            FY{{ okr.fiscal_year.year }}
                         </td>
                         <td>{{ okr.target_completion_date|date:"M d, Y" }}</td>
                         <td>
@@ -132,15 +131,15 @@
                                         <form method="post" action="{% url 'okr_dashboard:company_okr_update' okr.id %}">
                                             {% csrf_token %}
                                             <div class="mb-3">
-                                                <label for="edit_cycle_{{ okr.id }}" class="form-label">Cycle <span class="text-danger">*</span></label>
-                                                <select name="cycle" id="edit_cycle_{{ okr.id }}" class="form-select" required>
-                                                    {% for cycle in cycles %}
-                                                    <option value="{{ cycle.id }}" {% if cycle.id == okr.cycle.id %}selected{% endif %}>
-                                                        {{ cycle.name }} ({{ cycle.start_date|date:"M d, Y" }} - {{ cycle.end_date|date:"M d, Y" }})
+                                                <label for="edit_fiscal_year_{{ okr.id }}" class="form-label">Fiscal Year <span class="text-danger">*</span></label>
+                                                <select name="fiscal_year" id="edit_fiscal_year_{{ okr.id }}" class="form-control select2bs4" required>
+                                                    {% for fy in fiscal_years %}
+                                                    <option value="{{ fy.id }}" {% if fy.id == okr.fiscal_year.id %}selected{% endif %}>
+                                                        FY{{ fy.year }} ({{ fy.start_date|date:"M d, Y" }} - {{ fy.end_date|date:"M d, Y" }})
                                                     </option>
                                                     {% endfor %}
                                                 </select>
-                                                <div class="form-text">Changing cycle will update target completion date</div>
+                                                <div class="form-text">Changing fiscal year will update target completion date</div>
                                             </div>
                                             <div class="mb-3">
                                                 <label for="edit_title_{{ okr.id }}" class="form-label">Title <span class="text-danger">*</span></label>
@@ -152,7 +151,7 @@
                                             </div>
                                             <div class="mb-3">
                                                 <label for="edit_status_{{ okr.id }}" class="form-label">Status</label>
-                                                <select name="status" id="edit_status_{{ okr.id }}" class="form-select">
+                                                <select name="status" id="edit_status_{{ okr.id }}" class="form-control select2bs4">
                                                     <option value="not_started" {% if okr.status == 'not_started' %}selected{% endif %}>Not Started</option>
                                                     <option value="on_track" {% if okr.status == 'on_track' %}selected{% endif %}>On Track</option>
                                                     <option value="at_risk" {% if okr.status == 'at_risk' %}selected{% endif %}>At Risk</option>

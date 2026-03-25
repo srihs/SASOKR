@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Department OKR - Step {{ current_step }} of 4 - SAS OKR{% endblock %}
+
+{% block page_title %}Create Department OKR Wizard{% endblock %}
+
+{% block content %}
+<!-- Step Indicator -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body py-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    {% with steps="1:Department OKR,2:Key Results,3:Initiatives,4:Review" %}
+                    {% for step_info in steps|make_list %}{% endfor %}
+
+                    <!-- Step 1 -->
+                    <div class="text-center flex-fill">
+                        <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-1 {% if current_step > 1 %}bg-success{% elif current_step == 1 %}bg-primary{% else %}bg-secondary{% endif %} text-white" style="width: 36px; height: 36px;">
+                            {% if current_step > 1 %}
+                                <i class="bi bi-check-lg"></i>
+                            {% else %}
+                                1
+                            {% endif %}
+                        </div>
+                        <div class="small {% if current_step == 1 %}fw-bold text-primary{% elif current_step > 1 %}text-success{% else %}text-muted{% endif %}">
+                            Department OKR
+                        </div>
+                    </div>
+
+                    <div class="flex-fill border-top mx-2 {% if current_step > 1 %}border-success{% else %}border-secondary{% endif %}" style="margin-top: -12px; max-width: 100px;"></div>
+
+                    <!-- Step 2 -->
+                    <div class="text-center flex-fill">
+                        <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-1 {% if current_step > 2 %}bg-success{% elif current_step == 2 %}bg-primary{% else %}bg-secondary{% endif %} text-white" style="width: 36px; height: 36px;">
+                            {% if current_step > 2 %}
+                                <i class="bi bi-check-lg"></i>
+                            {% else %}
+                                2
+                            {% endif %}
+                        </div>
+                        <div class="small {% if current_step == 2 %}fw-bold text-primary{% elif current_step > 2 %}text-success{% else %}text-muted{% endif %}">
+                            Key Results
+                        </div>
+                    </div>
+
+                    <div class="flex-fill border-top mx-2 {% if current_step > 2 %}border-success{% else %}border-secondary{% endif %}" style="margin-top: -12px; max-width: 100px;"></div>
+
+                    <!-- Step 3 -->
+                    <div class="text-center flex-fill">
+                        <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-1 {% if current_step > 3 %}bg-success{% elif current_step == 3 %}bg-primary{% else %}bg-secondary{% endif %} text-white" style="width: 36px; height: 36px;">
+                            {% if current_step > 3 %}
+                                <i class="bi bi-check-lg"></i>
+                            {% else %}
+                                3
+                            {% endif %}
+                        </div>
+                        <div class="small {% if current_step == 3 %}fw-bold text-primary{% elif current_step > 3 %}text-success{% else %}text-muted{% endif %}">
+                            Initiatives
+                        </div>
+                    </div>
+
+                    <div class="flex-fill border-top mx-2 {% if current_step > 3 %}border-success{% else %}border-secondary{% endif %}" style="margin-top: -12px; max-width: 100px;"></div>
+
+                    <!-- Step 4 -->
+                    <div class="text-center flex-fill">
+                        <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-1 {% if current_step == 4 %}bg-primary{% else %}bg-secondary{% endif %} text-white" style="width: 36px; height: 36px;">
+                            4
+                        </div>
+                        <div class="small {% if current_step == 4 %}fw-bold text-primary{% else %}text-muted{% endif %}">
+                            Review
+                        </div>
+                    </div>
+
+                    {% endwith %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block wizard_content %}{% endblock %}
+{% endblock %}

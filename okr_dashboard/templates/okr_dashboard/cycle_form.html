@@ -22,8 +22,8 @@
                         <label for="id_fiscal_year" class="form-label">
                             Fiscal Year <span class="text-danger">*</span>
                         </label>
-                        <select name="fiscal_year" id="id_fiscal_year" class="form-select" required>
-                            <option value="">Select fiscal year</option>
+                        <select name="fiscal_year" id="id_fiscal_year" class="form-control select2bs4" required>
+                            <option value="">- Select Fiscal Year -</option>
                             {% for fy in fiscal_years %}
                             <option value="{{ fy.id }}" {% if object and object.fiscal_year.id == fy.id %}selected{% endif %}>
                                 FY{{ fy.year }} ({{ fy.start_date|date:"M d, Y" }} - {{ fy.end_date|date:"M d, Y" }})

@@ -21,11 +21,12 @@
                     <i class="bi bi-calendar3"></i> {{ object.start_date|date:"M d, Y" }} - {{ object.end_date|date:"M d, Y" }}
                 </p>
 
-                {% if object.cycles.count > 0 %}
+                {% if object.cycles.count > 0 or object.company_okrs.count > 0 %}
                 <div class="alert alert-danger">
                     <i class="bi bi-exclamation-triangle"></i>
-                    <strong>Warning:</strong> This fiscal year has {{ object.cycles.count }} cycle{{ object.cycles.count|pluralize }}.
-                    Deleting it will also delete all associated cycles and their Company OKRs.
+                    <strong>Warning:</strong> This fiscal year has {{ object.cycles.count }} cycle{{ object.cycles.count|pluralize }}
+                    and {{ object.company_okrs.count }} Company OKR{{ object.company_okrs.count|pluralize }}.
+                    Deleting it will also delete all associated cycles, Company OKRs, and their child records.
                 </div>
                 {% endif %}
 

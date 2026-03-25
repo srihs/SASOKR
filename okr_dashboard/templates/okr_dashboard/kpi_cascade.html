@@ -69,7 +69,7 @@
         <form method="get" class="row g-3">
             <div class="col-md-3">
                 <label for="fiscal_year" class="form-label">Fiscal Year</label>
-                <select name="fiscal_year" id="fiscal_year" class="form-select">
+                <select name="fiscal_year" id="fiscal_year" class="form-control select2bs4">
                     <option value="">All Years</option>
                     {% for fy in fiscal_years %}
                     <option value="{{ fy.id }}" {% if selected_fiscal_year == fy.id|stringformat:"s" %}selected{% endif %}>
@@ -80,7 +80,7 @@
             </div>
             <div class="col-md-3">
                 <label for="department" class="form-label">Department</label>
-                <select name="department" id="department" class="form-select">
+                <select name="department" id="department" class="form-control select2bs4">
                     <option value="">All Departments</option>
                     {% for dept in departments %}
                     <option value="{{ dept.id }}" {% if selected_department == dept.id|stringformat:"s" %}selected{% endif %}>
@@ -91,7 +91,7 @@
             </div>
             <div class="col-md-3">
                 <label for="status" class="form-label">Status</label>
-                <select name="status" id="status" class="form-select">
+                <select name="status" id="status" class="form-control select2bs4">
                     <option value="">All Statuses</option>
                     <option value="not_started" {% if selected_status == 'not_started' %}selected{% endif %}>Not Started</option>
                     <option value="on_track" {% if selected_status == 'on_track' %}selected{% endif %}>On Track</option>
@@ -140,16 +140,16 @@
             <form method="post" action="{% url 'okr_dashboard:company_okr_create' %}">
                 {% csrf_token %}
                 <div class="mb-3">
-                    <label for="id_cycle" class="form-label">Cycle <span class="text-danger">*</span></label>
-                    <select name="cycle" id="id_cycle" class="form-select" required>
-                        <option value="">Select a cycle</option>
-                        {% for cycle in cycles %}
-                        <option value="{{ cycle.id }}" {% if cycle.is_active %}selected{% endif %}>
-                            {{ cycle.name }}
+                    <label for="id_fiscal_year" class="form-label">Fiscal Year <span class="text-danger">*</span></label>
+                    <select name="fiscal_year" id="id_fiscal_year" class="form-control select2bs4" required>
+                        <option value="">- Select Fiscal Year -</option>
+                        {% for fy in fiscal_years %}
+                        <option value="{{ fy.id }}">
+                            FY{{ fy.year }}
                         </option>
                         {% endfor %}
                     </select>
-                    <div class="form-text">Target completion date will be set to the cycle's end date</div>
+                    <div class="form-text">Target completion date will be set to the fiscal year's end date</div>
                 </div>
                 <div class="mb-3">
                     <label for="id_title" class="form-label">Title <span class="text-danger">*</span></label>
@@ -189,7 +189,7 @@
                         <i class="bi bi-bullseye text-primary me-2"></i>
                         <strong>{{ company_okr.title }}</strong>
                         <small class="text-muted ms-2">
-                            <i class="bi bi-calendar3"></i> {{ company_okr.cycle.name }}
+                            <i class="bi bi-calendar3"></i> FY{{ company_okr.fiscal_year.year }}
                         </small>
                     </div>
                     <div class="d-flex align-items-center gap-2">
@@ -235,15 +235,15 @@
                             <form method="post" action="{% url 'okr_dashboard:company_okr_update' company_okr.id %}">
                                 {% csrf_token %}
                                 <div class="mb-3">
-                                    <label for="edit_cycle_{{ company_okr.id }}" class="form-label">Cycle <span class="text-danger">*</span></label>
-                                    <select name="cycle" id="edit_cycle_{{ company_okr.id }}" class="form-select" required>
-                                        {% for cycle in cycles %}
-                                        <option value="{{ cycle.id }}" {% if cycle.id == company_okr.cycle.id %}selected{% endif %}>
-                                            {{ cycle.name }}
+                                    <label for="edit_fiscal_year_{{ company_okr.id }}" class="form-label">Fiscal Year <span class="text-danger">*</span></label>
+                                    <select name="fiscal_year" id="edit_fiscal_year_{{ company_okr.id }}" class="form-control select2bs4" required>
+                                        {% for fy in fiscal_years %}
+                                        <option value="{{ fy.id }}" {% if fy.id == company_okr.fiscal_year.id %}selected{% endif %}>
+                                            FY{{ fy.year }}
                                         </option>
                                         {% endfor %}
                                     </select>
-                                    <div class="form-text">Changing cycle will update target completion date</div>
+                                    <div class="form-text">Changing fiscal year will update target completion date</div>
                                 </div>
                                 <div class="mb-3">
                                     <label for="edit_title_{{ company_okr.id }}" class="form-label">Title <span class="text-danger">*</span></label>
@@ -255,7 +255,7 @@
                                 </div>
                                 <div class="mb-3">
                                     <label for="edit_status_{{ company_okr.id }}" class="form-label">Status</label>
-                                    <select name="status" id="edit_status_{{ company_okr.id }}" class="form-select">
+                                    <select name="status" id="edit_status_{{ company_okr.id }}" class="form-control select2bs4">
                                         <option value="not_started" {% if company_okr.status == 'not_started' %}selected{% endif %}>Not Started</option>
                                         <option value="on_track" {% if company_okr.status == 'on_track' %}selected{% endif %}>On Track</option>
                                         <option value="at_risk" {% if company_okr.status == 'at_risk' %}selected{% endif %}>At Risk</option>

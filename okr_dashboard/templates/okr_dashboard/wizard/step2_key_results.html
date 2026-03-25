@@ -1,0 +1,235 @@
+{% extends 'okr_dashboard/wizard/wizard_base.html' %}
+
+{% block wizard_content %}
+<!-- Step 1 Summary -->
+<div class="row mb-3">
+    <div class="col-lg-10 mx-auto">
+        <div class="card card-outline card-success">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="bi bi-check-circle text-success me-1"></i>
+                    Department OKR: {{ dept_okr_data.title }}
+                </h6>
+            </div>
+            <div class="card-body py-2">
+                <div class="row small">
+                    <div class="col-md-4"><strong>Company OKR:</strong> {{ dept_okr_data.company_okr_name }}</div>
+                    <div class="col-md-4"><strong>Department:</strong> {{ dept_okr_data.department_name }}</div>
+                    <div class="col-md-4"><strong>Owner:</strong> {{ dept_okr_data.owner_name }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Key Results Form -->
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        <form method="post" action="{% url 'okr_dashboard:department_okr_create' step=2 %}" id="kr-form">
+            {% csrf_token %}
+            {{ formset.management_form }}
+
+            <div id="kr-formset-container">
+                {% for form in formset %}
+                <div class="card mb-3 kr-form-row {% if form.cleaned_data.DELETE %}d-none{% endif %}" data-form-index="{{ forloop.counter0 }}">
+                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                        <h6 class="card-title mb-0">
+                            <i class="bi bi-key me-1"></i>
+                            Key Result #<span class="kr-number">{{ forloop.counter }}</span>
+                        </h6>
+                        <button type="button" class="btn btn-sm btn-outline-light btn-remove-kr" title="Remove Key Result">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                        {% endif %}
+
+                        <!-- Hidden DELETE field -->
+                        <input type="hidden" name="{{ form.prefix }}-DELETE" id="id_{{ form.prefix }}-DELETE" value="{{ form.DELETE.value|default:'' }}">
+                        {% if form.instance.pk %}
+                        <input type="hidden" name="{{ form.prefix }}-id" id="id_{{ form.prefix }}-id" value="{{ form.instance.pk }}">
+                        {% endif %}
+
+                        <div class="mb-3">
+                            <label for="id_{{ form.prefix }}-title" class="form-label">
+                                Title <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" name="{{ form.prefix }}-title" id="id_{{ form.prefix }}-title"
+                                   class="form-control" value="{{ form.title.value|default:'' }}"
+                                   placeholder="A measurable outcome" required>
+                            {% if form.title.errors %}
+                            <div class="text-danger small mt-1">{{ form.title.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="id_{{ form.prefix }}-description" class="form-label">Description</label>
+                            <textarea name="{{ form.prefix }}-description" id="id_{{ form.prefix }}-description"
+                                      class="form-control" rows="3"
+                                      placeholder="Detailed description of the key result">{{ form.description.value|default:'' }}</textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="id_{{ form.prefix }}-owner" class="form-label">Owner</label>
+                            {{ form.owner }}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="id_{{ form.prefix }}-type" class="form-label">
+                                    Type <span class="text-danger">*</span>
+                                </label>
+                                {{ form.type }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="id_{{ form.prefix }}-unit" class="form-label">Unit</label>
+                                <input type="text" name="{{ form.prefix }}-unit" id="id_{{ form.prefix }}-unit"
+                                       class="form-control" value="{{ form.unit.value|default:'' }}"
+                                       placeholder="e.g., %, $, users, features">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="id_{{ form.prefix }}-target_value" class="form-label">
+                                Target Value <span class="text-danger">*</span>
+                            </label>
+                            <input type="number" name="{{ form.prefix }}-target_value" id="id_{{ form.prefix }}-target_value"
+                                   class="form-control" value="{{ form.target_value.value|default:'' }}"
+                                   step="0.01" required>
+                            <div class="form-text">The goal value to achieve.</div>
+                            {% if form.target_value.errors %}
+                            <div class="text-danger small mt-1">{{ form.target_value.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="mb-3">
+                <button type="button" class="btn btn-outline-primary" id="btn-add-kr">
+                    <i class="bi bi-plus-circle me-1"></i> Add Key Result
+                </button>
+            </div>
+
+            <div class="d-flex justify-content-between gap-2">
+                <a href="{% url 'okr_dashboard:department_okr_create' step=1 %}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left me-1"></i> Back
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    Next: Initiatives <i class="bi bi-arrow-right ms-1"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var container = document.getElementById('kr-formset-container');
+    var totalFormsInput = document.getElementById('id_form-TOTAL_FORMS');
+    var addBtn = document.getElementById('btn-add-kr');
+
+    // Store a clean HTML template from the first form before Select2 modifies it
+    var firstForm = container.querySelector('.kr-form-row');
+    var cleanTemplate = firstForm.cloneNode(true);
+    // Remove Select2 artifacts from the template
+    cleanTemplate.querySelectorAll('.select2-container').forEach(function(el) { el.remove(); });
+    cleanTemplate.querySelectorAll('.select2-hidden-accessible').forEach(function(el) {
+        el.classList.remove('select2-hidden-accessible');
+        el.removeAttribute('data-select2-id');
+        el.removeAttribute('aria-hidden');
+        el.removeAttribute('tabindex');
+        el.style.display = '';
+    });
+
+    addBtn.addEventListener('click', function() {
+        var totalForms = parseInt(totalFormsInput.value);
+        var newForm = cleanTemplate.cloneNode(true);
+
+        // Update form index in all field names and ids
+        newForm.querySelectorAll('input, select, textarea').forEach(function(el) {
+            if (el.name) {
+                el.name = el.name.replace(/form-\d+-/, 'form-' + totalForms + '-');
+            }
+            if (el.id) {
+                el.id = el.id.replace(/form-\d+-/, 'form-' + totalForms + '-');
+            }
+        });
+        newForm.querySelectorAll('label').forEach(function(el) {
+            if (el.htmlFor) {
+                el.htmlFor = el.htmlFor.replace(/form-\d+-/, 'form-' + totalForms + '-');
+            }
+        });
+
+        // Clear all values
+        newForm.querySelectorAll('input:not([type=hidden]), textarea').forEach(function(el) {
+            el.value = '';
+        });
+        newForm.querySelectorAll('select').forEach(function(el) {
+            el.selectedIndex = 0;
+        });
+
+        // Reset DELETE hidden field
+        var deleteField = newForm.querySelector('[name$="-DELETE"]');
+        if (deleteField) deleteField.value = '';
+
+        // Remove any id hidden field (new forms should not have an id)
+        var idField = newForm.querySelector('[name$="-id"]');
+        if (idField) idField.remove();
+
+        // Show the form in case it was hidden
+        newForm.classList.remove('d-none');
+        newForm.setAttribute('data-form-index', totalForms);
+
+        // Clear error messages
+        newForm.querySelectorAll('.text-danger').forEach(function(el) {
+            el.remove();
+        });
+        newForm.querySelectorAll('.alert-danger').forEach(function(el) {
+            el.remove();
+        });
+
+        container.appendChild(newForm);
+        totalFormsInput.value = totalForms + 1;
+
+        // Initialize Select2 on the new row
+        $(newForm).find('.select2bs4').select2({ theme: 'bootstrap4' });
+
+        // Renumber visible forms
+        renumberForms();
+
+        // Attach remove handler
+        attachRemoveHandler(newForm.querySelector('.btn-remove-kr'));
+    });
+
+    function attachRemoveHandler(btn) {
+        if (!btn) return;
+        btn.addEventListener('click', function() {
+            var card = this.closest('.kr-form-row');
+            var deleteField = card.querySelector('[name$="-DELETE"]');
+            if (deleteField) {
+                deleteField.value = 'on';
+            }
+            card.classList.add('d-none');
+            renumberForms();
+        });
+    }
+
+    function renumberForms() {
+        var visibleForms = container.querySelectorAll('.kr-form-row:not(.d-none)');
+        visibleForms.forEach(function(form, idx) {
+            var numberSpan = form.querySelector('.kr-number');
+            if (numberSpan) numberSpan.textContent = idx + 1;
+        });
+    }
+
+    // Attach remove handlers to existing forms
+    container.querySelectorAll('.btn-remove-kr').forEach(attachRemoveHandler);
+});
+</script>
+{% endblock %}

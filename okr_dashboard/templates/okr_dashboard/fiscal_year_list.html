@@ -69,7 +69,7 @@
                                     {% if fy.cycles.count > 0 %}
                                     <p class="text-danger">
                                         <i class="bi bi-exclamation-triangle"></i>
-                                        This fiscal year has {{ fy.cycles.count }} cycle{{ fy.cycles.count|pluralize }}. Deleting it will also delete all associated cycles and Company OKRs.
+                                        This fiscal year has {{ fy.cycles.count }} cycle{{ fy.cycles.count|pluralize }} and {{ fy.company_okrs.count }} Company OKR{{ fy.company_okrs.count|pluralize }}. Deleting it will also delete all associated cycles, Company OKRs, and their child records.
                                     </p>
                                     {% endif %}
                                 </div>

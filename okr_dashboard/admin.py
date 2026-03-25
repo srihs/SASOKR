@@ -67,17 +67,17 @@ class CompanyOKRAdmin(admin.ModelAdmin):
     """CompanyOKR admin configuration."""
 
     list_display = (
-        'title', 'cycle', 'progress', 'status',
+        'title', 'fiscal_year', 'progress', 'status',
         'target_completion_date', 'updated_at'
     )
-    list_filter = ('cycle', 'status', 'cycle__fiscal_year')
+    list_filter = ('fiscal_year', 'status')
     search_fields = ('title', 'description')
     readonly_fields = ('progress', 'created_at', 'updated_at')
-    ordering = ('-cycle__fiscal_year__year', 'title')
+    ordering = ('-fiscal_year__year', 'title')
 
     fieldsets = (
         (None, {
-            'fields': ('cycle', 'title', 'description')
+            'fields': ('fiscal_year', 'title', 'description')
         }),
         ('Dates', {
             'fields': ('target_completion_date',)
@@ -102,7 +102,7 @@ class DepartmentOKRAdmin(admin.ModelAdmin):
     )
     list_filter = (
         'department', 'status',
-        'company_okr__cycle', 'company_okr__cycle__fiscal_year'
+        'company_okr__fiscal_year',
     )
     search_fields = ('title', 'description', 'owner__username')
     readonly_fields = ('progress', 'created_at', 'updated_at')
@@ -136,7 +136,7 @@ class KeyResultAdmin(admin.ModelAdmin):
     list_filter = (
         'status', 'type',
         'department_okr__department',
-        'department_okr__company_okr__cycle'
+        'department_okr__company_okr__fiscal_year'
     )
     search_fields = ('title', 'description', 'owner__username')
     readonly_fields = ('progress', 'created_at', 'updated_at')
@@ -172,7 +172,7 @@ class InitiativeAdmin(admin.ModelAdmin):
     list_filter = (
         'status',
         'key_result__department_okr__department',
-        'key_result__department_okr__company_okr__cycle'
+        'key_result__department_okr__company_okr__fiscal_year'
     )
     search_fields = ('title', 'description', 'owner__username')
     readonly_fields = ('created_at', 'updated_at')

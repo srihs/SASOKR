@@ -82,7 +82,8 @@
                             <label for="id_role" class="form-label">
                                 Role <span class="text-danger">*</span>
                             </label>
-                            <select name="role" id="id_role" class="form-select" required>
+                            <select name="role" id="id_role" class="form-control select2bs4" required>
+                                <option value="">- Select Role -</option>
                                 <option value="admin" {% if object.role == 'admin' %}selected{% endif %}>Admin</option>
                                 <option value="department_head" {% if object.role == 'department_head' %}selected{% endif %}>Department Head</option>
                                 <option value="team_member" {% if not object or object.role == 'team_member' %}selected{% endif %}>Team Member</option>
